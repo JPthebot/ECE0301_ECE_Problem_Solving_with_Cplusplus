@@ -8,7 +8,12 @@
 class VoltageDivider : public Network
 {
 private:
-  // TODO: little to no here, only add private ones when necessary
+  // Recomputes every node voltage from the current source and resistor values.
+  // Called by the constructor and every set method.
+  void update_node_voltages();
+
+  // Throws std::out_of_range if idx is not a valid resistor index.
+  void check_resistor_idx(int idx) const;
 
 public:
   VoltageDivider(double v, double res[], int num_res);
