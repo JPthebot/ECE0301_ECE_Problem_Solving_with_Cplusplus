@@ -408,3 +408,28 @@ TEST_CASE("Network: Test PracticalVsCircuit binding", "[network]")
   REQUIRE_THROWS_AS(c_ptr->set_value(-1), std::invalid_argument);
   REQUIRE(compare_double(r.get_value(), 100)); // unchanged
 }
+
+//TEST C
+TEST_CASE("Test C"){
+  double res[4] = {1000,2000,3000,4000};
+  VoltageDivider div(20.0,res,4);
+
+  REQUIRE(std::abs(div.get_loop_current() - 0.002) < 1e-9);
+  REQUIRE(std::abs(div.get_resistor_voltage(2) - 6.0) < 1e-9);
+  REQUIRE(std::abs(div.get_resistor_voltage(3) - 8.0) < 1e-9);
+  REQUIRE(std::abs(div.get_node_voltage(2) - 18.0) < 1e-9);
+  REQUIRE(std::abs(div.get_node_voltage(3) - 14.0) < 1e-9);
+  REQUIRE(std::abs(div.get_node_voltage(4) - 8.0) < 1e-9);
+
+  div.set_resistance(0, 2000);
+  div.set_resistance(1, 1000);
+
+  REQUIRE(std::abs(div.get_loop_current() - 0.002) < 1e-9);
+  REQUIRE(std::abs(div.get_resistor_voltage(2) - 6.0) < 1e-9);
+  REQUIRE(std::abs(div.get_resistor_voltage(3) - 8.0) < 1e-9);
+  REQUIRE(std::abs(div.get_node_voltage(3) - 14.0) < 1e-9);
+  REQUIRE(std::abs(div.get_node_voltage(4) - 8.0) < 1e-9);
+
+  
+  REQUIRE(std::abs(div.get_node_voltage(2) - 16.0) < 1e-9);
+}
