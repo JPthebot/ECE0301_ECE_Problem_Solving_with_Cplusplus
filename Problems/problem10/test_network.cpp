@@ -433,3 +433,26 @@ TEST_CASE("Test C"){
   
   REQUIRE(std::abs(div.get_node_voltage(2) - 16.0) < 1e-9);
 }
+
+
+class PracticalIsCircuit : public CurrentDivider
+   {
+    public:
+    //constructor
+    PracticalIsCircuit(double is, double rs, double rl) : CurrentDivider(is, std::vector<double>{rs, rl}.data(), 2) {}
+    //ask for I= load
+    double get_load_current() const { return get_resistor_current(1);}
+
+    //chng res val
+    void set_load(double r1){set_resistance(1,r1);}
+
+   };
+
+TEST_CASE("Checkoff 10 Task A: PracticalIsCircuit", "[checkoff]") {
+  PracticalIsCircuit pis(0.1, 1000, 3000);
+  REQUIRE(std::abs(pis.get_load_current() - 0.025) < 1e-9);   // 0.1 * 1k / (1k + 3k)
+  pis.set_load(1000);
+  REQUIRE(std::abs(pis.get_load_current() - 0.05) < 1e-9);    // matched load: half the source current
+  REQUIRE(std::abs(pis.get_resistance(1) - 1000) < 1e-9);
+  REQUIRE_THROWS_AS(pis.set_load(-1), std::invalid_argument);
+}
